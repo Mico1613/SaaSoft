@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at top, #e6f4ff 0%, #f8fafc 45%, #eef2ff 100%);
+  color: #0f172a;
+  font-family: 'Manrope', 'Segoe UI', sans-serif;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.p-inputtext,
+.p-select,
+.p-password-input {
+  width: 100%;
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  min-height: 40px;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+
+.p-select {
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  border-radius: 8px !important;
+  .p-select-label {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px !important;
+    line-height: 1.2;
+
+    &.p-placeholder {
+      color: #94a3b8;
+      opacity: 0.75;
+    }
+  }
+
+  .p-select-dropdown {
+    padding-right: 0.5rem;
+  }
+
+  .p-select-dropdown-icon {
+    transition: transform 160ms ease;
+  }
+}
+
+.p-inputtext::placeholder,
+.p-password-input::placeholder {
+  color: #94a3b8;
+  opacity: 0.75;
+}
+
+.p-invalid {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25);
+}
+
+.p-select-overlay,
+.p-select-panel,
+.p-select-list {
+  background: transparent;
+  border-radius: 8px;
+}
+
+.p-select-overlay,
+.p-select-panel {
+  margin-left: -8px;
+  margin-top: 8px;
+  border: none;
+  box-shadow: none;
+}
+
+.p-select-list-container {
+  padding: 8px 16px;
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+
+.p-select-list {
+  padding: 0;
+}
+
+.p-select-option {
+  padding: 10px 8px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.p-select-open .p-select-dropdown-icon {
+  transform: rotate(180deg);
+}
