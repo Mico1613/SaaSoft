@@ -6,15 +6,14 @@ import Password from 'primevue/password'
 import type {
   AccountType,
   ErrorField,
-  FieldErrors,
   RowState,
   TypeOption,
 } from '@/types/accounts'
 
-const { row, errors, typeOptions } = defineProps<{
+const { row, typeOptions, isSaved } = defineProps<{
   row: RowState
-  errors?: FieldErrors
   typeOptions: TypeOption[]
+  isSaved?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -30,21 +29,28 @@ const onTypeChange = (value: AccountType) => {
 </script>
 
 <template>
-  <div class="accounts-table__row">
+  <div
+    :class="[
+      'accounts-table__row',
+      {
+        'accounts-table__row__saved': isSaved,
+      },
+    ]"
+  >
     <div class="accounts-table__cell">
-      <span class="accounts-table__cell-label">Метки</span>
+      <span class="accounts-table__cell_label">Метки</span>
       <InputText
         :model-value="row.labelInput"
         placeholder="Например: prod; admin"
         :maxlength="50"
-        :class="errors?.labels ? 'p-invalid' : ''"
+        :class="row.errors.labels ? 'p-invalid' : ''"
         @update:model-value="emit('update', row.id, { labelInput: $event })"
         @blur="emit('save', row.id, 'labels')"
       />
     </div>
 
     <div class="accounts-table__cell">
-      <span class="accounts-table__cell-label">Тип записи</span>
+      <span class="accounts-table__cell_label">Тип записи</span>
       <Select
         :model-value="row.type"
         :options="typeOptions"
@@ -56,25 +62,25 @@ const onTypeChange = (value: AccountType) => {
     </div>
 
     <div class="accounts-table__cell">
-      <span class="accounts-table__cell-label">Логин</span>
+      <span class="accounts-table__cell_label">Логин</span>
       <InputText
         :model-value="row.login"
         placeholder="Введите логин"
         :maxlength="100"
-        :class="errors?.login ? 'p-invalid' : ''"
+        :class="row.errors.login ? 'p-invalid' : ''"
         @update:model-value="emit('update', row.id, { login: $event })"
         @blur="emit('save', row.id, 'login')"
       />
     </div>
 
     <div class="accounts-table__cell">
-      <span class="accounts-table__cell-label">Пароль</span>
+      <span class="accounts-table__cell_label">Пароль</span>
       <Password
         v-if="row.type === 'LOCAL'"
         :model-value="row.password"
         placeholder="Введите пароль"
         :maxlength="100"
-        :inputClass="errors?.password ? 'p-invalid' : ''"
+        :inputClass="row.errors.password ? 'p-invalid' : ''"
         :feedback="false"
         toggleMask
         @update:model-value="emit('update', row.id, { password: $event })"
@@ -83,8 +89,8 @@ const onTypeChange = (value: AccountType) => {
       <div v-else class="accounts-table__placeholder">Скрыто для LDAP</div>
     </div>
 
-    <div class="accounts-table__cell accounts-table__cell--actions">
-      <span class="accounts-table__cell-label">Действия</span>
+    <div class="accounts-table__cell accounts-table__cell_actions">
+      <span class="accounts-table__cell_label">Действия</span>
       <Button
         icon="pi pi-trash"
         text
@@ -110,6 +116,10 @@ const onTypeChange = (value: AccountType) => {
     border: 1px solid #e2e8f0;
     background: #ffffff;
     box-shadow: 0 12px 24px rgba(15, 23, 42, 0.06);
+
+    &__saved {
+      animation: row-saved 600ms ease;
+    }
   }
 
   &__cell {
@@ -141,18 +151,18 @@ const onTypeChange = (value: AccountType) => {
       font-size: 1.5em;
       cursor: pointer;
     }
-  }
 
-  &__cell-label {
-    display: none;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: #94a3b8;
-  }
+    &_label {
+      display: none;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #94a3b8;
+    }
 
-  &__cell--actions {
-    align-items: center;
+    &_actions {
+      align-items: center;
+    }
   }
 
   &__icon-button {
@@ -172,17 +182,32 @@ const onTypeChange = (value: AccountType) => {
   }
 }
 
+@keyframes row-saved {
+  0% {
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.35);
+  }
+  60% {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.18);
+  }
+  100% {
+    border-color: #e2e8f0;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.06);
+  }
+}
+
 @media (max-width: 980px) {
   .accounts-table {
     &__row {
       grid-template-columns: 1fr;
     }
 
-    &__cell-label {
+    &__cell_label {
       display: block;
     }
 
-    &__cell--actions {
+    &__cell_actions {
       align-items: flex-start;
     }
 

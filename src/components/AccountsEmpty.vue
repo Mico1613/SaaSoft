@@ -1,7 +1,9 @@
 <template>
   <div class="accounts-empty">
     <div class="accounts-empty__title">Пока нет учетных записей</div>
-    <div class="accounts-empty__text">Нажмите кнопку «Добавить», чтобы создать первую запись.</div>
+    <div class="accounts-empty__text">
+      Нажмите кнопку «Добавить», чтобы создать первую запись.
+    </div>
   </div>
 </template>
 

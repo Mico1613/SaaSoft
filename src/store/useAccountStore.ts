@@ -1,4 +1,4 @@
-import { reactive, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useStorage } from '@vueuse/core'
 import type { Account, AccountType, LabelTag } from '@/types/accounts'
@@ -7,7 +7,6 @@ import type {
   ErrorField,
   FieldErrors,
   RowState,
-  TypeOption,
   ValidationResult,
 } from '@/types/accounts'
 
@@ -18,6 +17,8 @@ const createErrors = (): FieldErrors => ({
   login: false,
   password: false,
 })
+
+type RowPatch = Partial<Omit<RowState, 'errors'>>
 
 const labelsToString = (labels: LabelTag[]) =>
   labels.map((item) => item.text).join('; ')
@@ -36,24 +37,14 @@ const toRow = (account: Account): RowState => ({
   login: account.login,
   password: account.password ?? '',
   persisted: true,
+  errors: createErrors(),
 })
 
 export const useAccountStore = defineStore('accountStore', () => {
   const accounts = useStorage<Account[]>(STORAGE_KEY, [])
   const rows = ref<RowState[]>([])
-  const errors = reactive<Record<string, FieldErrors>>({})
-
-  const typeOptions: TypeOption[] = [
-    { label: 'Локальная', value: 'LOCAL' },
-    { label: 'LDAP', value: 'LDAP' },
-  ]
-
-  const ensureErrors = (id: string) => {
-    if (!errors[id]) {
-      errors[id] = createErrors()
-    }
-    return errors[id] as FieldErrors
-  }
+  const savedRows = ref<Record<string, number>>({})
+  const saveTimers: Record<string, number | undefined> = {}
 
   const insertAccount = (account: Account) => {
     const index = accounts.value.findIndex((item) => item.id === account.id)
@@ -73,7 +64,6 @@ export const useAccountStore = defineStore('accountStore', () => {
     current.forEach((account) => {
       if (!rows.value.find((row) => row.id === account.id)) {
         rows.value.push(toRow(account))
-        ensureErrors(account.id)
         return
       }
       const row = rows.value.find((item) => item.id === account.id)
@@ -104,13 +94,13 @@ export const useAccountStore = defineStore('accountStore', () => {
       login: '',
       password: '',
       persisted: false,
+      errors: createErrors(),
     })
-    ensureErrors(id)
   }
 
   const getRowById = (id: string) => rows.value.find((row) => row.id === id)
 
-  const updateRow = (id: string, patch: Partial<RowState>) => {
+  const updateRow = (id: string, patch: RowPatch) => {
     const index = rows.value.findIndex((row) => row.id === id)
     if (index === -1) {
       return
@@ -120,15 +110,18 @@ export const useAccountStore = defineStore('accountStore', () => {
       return
     }
     rows.value[index] = { ...current, ...patch }
-    const currentErrors = ensureErrors(id)
+    const next = rows.value[index]
+    if (!next) {
+      return
+    }
     if (patch.labelInput !== undefined) {
-      currentErrors.labels = false
+      next.errors.labels = false
     }
     if (patch.login !== undefined) {
-      currentErrors.login = false
+      next.errors.login = false
     }
     if (patch.password !== undefined) {
-      currentErrors.password = false
+      next.errors.password = false
     }
   }
 
@@ -141,7 +134,6 @@ export const useAccountStore = defineStore('accountStore', () => {
     if (row.persisted) {
       removeAccount(row.id)
     }
-    delete errors[row.id]
   }
 
   const getValidation = (row: RowState): ValidationResult => {
@@ -156,21 +148,19 @@ export const useAccountStore = defineStore('accountStore', () => {
   }
 
   const applyErrors = (
-    id: string,
+    row: RowState,
     validity: ValidationResult,
     fields?: ErrorField[],
   ) => {
-    const next = { ...ensureErrors(id) }
     if (!fields || fields.includes('labels')) {
-      next.labels = !validity.labelsOk
+      row.errors.labels = !validity.labelsOk
     }
     if (!fields || fields.includes('login')) {
-      next.login = !validity.loginOk
+      row.errors.login = !validity.loginOk
     }
     if (!fields || fields.includes('password')) {
-      next.password = !validity.passwordOk
+      row.errors.password = !validity.passwordOk
     }
-    errors[id] = next
   }
 
   const saveFieldById = (id: string, field: ErrorField) => {
@@ -186,9 +176,10 @@ export const useAccountStore = defineStore('accountStore', () => {
           ? validity.loginOk
           : validity.passwordOk
 
-    applyErrors(id, validity, [field])
+    applyErrors(row, validity, [field])
     if (isFieldValid) {
-      const allValid = validity.labelsOk && validity.loginOk && validity.passwordOk
+      const allValid =
+        validity.labelsOk && validity.loginOk && validity.passwordOk
       if (allValid) {
         saveRow(row)
       }
@@ -211,6 +202,16 @@ export const useAccountStore = defineStore('accountStore', () => {
     if (row.type === 'LDAP') {
       row.password = ''
     }
+
+    savedRows.value = { ...savedRows.value, [row.id]: Date.now() }
+    if (saveTimers[row.id]) {
+      clearTimeout(saveTimers[row.id])
+    }
+    saveTimers[row.id] = setTimeout(() => {
+      const next = { ...savedRows.value }
+      delete next[row.id]
+      savedRows.value = next
+    }, 700)
   }
 
   const saveRowById = (id: string) => {
@@ -221,7 +222,7 @@ export const useAccountStore = defineStore('accountStore', () => {
     const validity = getValidation(row)
     const isValid = validity.labelsOk && validity.loginOk && validity.passwordOk
     if (!isValid) {
-      applyErrors(row.id, validity)
+      applyErrors(row, validity)
       return
     }
     saveRow(row)
@@ -235,8 +236,7 @@ export const useAccountStore = defineStore('accountStore', () => {
     }
     if (nextType === 'LDAP') {
       updateRow(id, { password: '' })
-      const currentErrors = ensureErrors(id)
-      currentErrors.password = false
+      row.errors.password = false
     }
     const validity = getValidation(row)
     const isValid = validity.labelsOk && validity.loginOk && validity.passwordOk
@@ -248,8 +248,7 @@ export const useAccountStore = defineStore('accountStore', () => {
   return {
     accounts,
     rows,
-    errors,
-    typeOptions,
+    savedRows,
     addRow,
     updateRow,
     removeRowById,

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import AccountRow from '@/components/AccountRow.vue'
-import type { ErrorField, FieldErrors, RowState, TypeOption } from '@/types/accounts'
+import type { ErrorField, RowState, TypeOption } from '@/types/accounts'
 
 const props = defineProps<{
   rows: RowState[]
-  errors: Record<string, FieldErrors>
   typeOptions: TypeOption[]
+  savedRows: Record<string, number>
 }>()
 
 const emit = defineEmits<{
@@ -29,19 +29,19 @@ const emit = defineEmits<{
       >
     </div>
 
-    <div class="accounts-table__body">
+    <TransitionGroup name="row" tag="div" class="accounts-table__body">
       <AccountRow
         v-for="row in props.rows"
         :key="row.id"
         :row="row"
-        :errors="props.errors[row.id]"
         :type-options="props.typeOptions"
+        :is-saved="Boolean(props.savedRows[row.id])"
         @update="(id, patch) => emit('update', id, patch)"
         @save="(id, field) => emit('save', id, field)"
         @type-change="(id, nextType) => emit('type-change', id, nextType)"
         @remove="(id) => emit('remove', id)"
       />
-    </div>
+    </TransitionGroup>
   </div>
 </template>
 

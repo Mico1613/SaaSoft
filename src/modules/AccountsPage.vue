@@ -5,11 +5,16 @@ import AccountsEmpty from '@/components/AccountsEmpty.vue'
 import AccountsTable from '@/components/AccountsTable.vue'
 import { storeToRefs } from 'pinia'
 import { useAccountStore } from '@/store/useAccountStore'
+import type { TypeOption } from '@/types/accounts.ts'
+
+const typeOptions: TypeOption[] = [
+  { label: 'Локальная', value: 'LOCAL' },
+  { label: 'LDAP', value: 'LDAP' },
+]
 
 const store = useAccountStore()
-const { rows, errors } = storeToRefs(store)
+const { rows, savedRows } = storeToRefs(store)
 const {
-  typeOptions,
   addRow,
   updateRow,
   removeRowById,
@@ -24,18 +29,21 @@ const {
       <AccountsHeader @add="addRow" />
       <AccountsHint />
 
-      <AccountsEmpty v-if="rows.length === 0" />
+      <Transition name="fade-scale" mode="out-in">
+        <AccountsEmpty v-if="rows.length === 0" key="empty" />
 
-      <AccountsTable
-        v-else
-        :rows="rows"
-        :errors="errors"
-        :type-options="typeOptions"
-        @update="updateRow"
-        @save="saveFieldById"
-        @type-change="handleTypeChangeById"
-        @remove="removeRowById"
-      />
+        <AccountsTable
+          v-else
+          key="table"
+          :rows="rows"
+          :type-options="typeOptions"
+          :saved-rows="savedRows"
+          @update="updateRow"
+          @save="saveFieldById"
+          @type-change="handleTypeChangeById"
+          @remove="removeRowById"
+        />
+      </Transition>
     </section>
   </main>
 </template>
@@ -59,6 +67,19 @@ const {
     flex-direction: column;
     gap: 24px;
   }
+}
+
+.fade-scale-enter-active,
+.fade-scale-leave-active {
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+
+.fade-scale-enter-from,
+.fade-scale-leave-to {
+  opacity: 0;
+  transform: scale(0.98);
 }
 
 @media (max-width: 640px) {

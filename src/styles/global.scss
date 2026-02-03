@@ -2,7 +2,12 @@
 
 body {
   margin: 0;
-  background: radial-gradient(circle at top, #e6f4ff 0%, #f8fafc 45%, #eef2ff 100%);
+  background: radial-gradient(
+    circle at top,
+    #e6f4ff 0%,
+    #f8fafc 45%,
+    #eef2ff 100%
+  );
   color: #0f172a;
   font-family: 'Manrope', 'Segoe UI', sans-serif;
 }
@@ -58,6 +63,7 @@ body {
 .p-invalid {
   border-color: #ef4444 !important;
   box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25);
+  animation: field-shake 220ms ease;
 }
 
 .p-select-overlay,
@@ -95,4 +101,39 @@ body {
 
 .p-select-open .p-select-dropdown-icon {
   transform: rotate(180deg);
+}
+
+.row-enter-active,
+.row-leave-active {
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease;
+}
+
+.row-enter-from,
+.row-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.row-move {
+  transition: transform 200ms ease;
+}
+
+@keyframes field-shake {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
 }

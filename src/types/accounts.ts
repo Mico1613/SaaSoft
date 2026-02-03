@@ -12,6 +12,12 @@ export type Account = {
   password: string | null
 }
 
+export type FieldErrors = {
+  labels: boolean
+  login: boolean
+  password: boolean
+}
+
 export type RowState = {
   id: string
   labelInput: string
@@ -19,12 +25,7 @@ export type RowState = {
   login: string
   password: string
   persisted: boolean
-}
-
-export type FieldErrors = {
-  labels: boolean
-  login: boolean
-  password: boolean
+  errors: FieldErrors
 }
 
 export type TypeOption = {
